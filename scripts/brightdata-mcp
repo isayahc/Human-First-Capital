@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [[ -f "$project_dir/.env" ]]; then
+    set -a
+    # shellcheck disable=SC1091
+    source "$project_dir/.env"
+    set +a
+fi
+
+if [[ -z "${API_TOKEN:-}" ]]; then
+    API_TOKEN="${BRIGHTDATA_API_TOKEN:-}"
+fi
+
+if [[ -z "${API_TOKEN:-}" ]]; then
+    echo "Set API_TOKEN or BRIGHTDATA_API_TOKEN before starting Bright Data MCP." >&2
+    exit 1
+fi
+
+export API_TOKEN
+
+export NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-/tmp/brightdata-mcp-npm-cache}"
+export npm_config_cache="$NPM_CONFIG_CACHE"
+
+exec npx -y @brightdata/mcp "$@"

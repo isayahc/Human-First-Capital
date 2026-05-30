@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_file="${BRIGHTDATA_MCP_ENV_FILE:-$HOME/.config/brightdata-mcp/env}"
+
+if [[ -f "$config_file" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "$config_file"
+    set +a
+fi
+
+if [[ -z "${API_TOKEN:-}" ]]; then
+    API_TOKEN="${BRIGHTDATA_API_TOKEN:-}"
+fi
+
+if [[ -z "${API_TOKEN:-}" ]]; then
+    echo "Set API_TOKEN, BRIGHTDATA_API_TOKEN, or create $config_file." >&2
+    exit 1
+fi
+
+export API_TOKEN
+
+cache_root="${XDG_CACHE_HOME:-$HOME/.cache}"
+export NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-$cache_root/brightdata-mcp/npm}"
+export npm_config_cache="$NPM_CONFIG_CACHE"
+mkdir -p "$NPM_CONFIG_CACHE"
+
+exec npx -y @brightdata/mcp "$@"
